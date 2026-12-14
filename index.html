@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#070608">
+  <meta name="description" content="L’Octant de Minuit — Private Horological Wheel and AES-256-GCM Client-Side Encrypted Sanctuary.">
+  <title>L’Octant de Minuit</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309080b'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23d6b26e' stroke-width='2'/%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49' stroke='%23d6b26e' stroke-width='1.2' opacity='0.65'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f3dcb2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="velvet-grain" aria-hidden="true"></div>
+
+  <!-- Lock Screen Gate -->
+  <section id="lockScreen" class="lock-screen" aria-label="口令解锁">
+    <div id="lockCard" class="lock-card">
+      <div class="lock-emblem" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="19" stroke="#d6b26e" stroke-width="1.4" stroke-opacity="0.85"/>
+          <circle cx="24" cy="24" r="13.5" stroke="#d6b26e" stroke-width="0.8" stroke-dasharray="2 2.5" stroke-opacity="0.55"/>
+          <path d="M24 3.5V44.5M3.5 24H44.5M9.5 9.5L38.5 38.5M38.5 9.5L9.5 38.5" stroke="#d6b26e" stroke-width="0.9" stroke-opacity="0.48"/>
+          <polygon points="24,5 26.6,13 24,11.2 21.4,13" fill="#f3dcb2"/>
+          <circle cx="24" cy="24" r="4.2" fill="#131016" stroke="#f3dcb2" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="lock-eyebrow">L’OCTANT DE MINUIT</div>
+      <h2 class="lock-title">输入专属纪念日口令解锁</h2>
+      <p class="lock-subtitle">AES-256-GCM 本地内存实时解密 · 源码零明文</p>
+
+      <form id="unlockForm" autocomplete="off">
+        <div class="passcode-field-wrap">
+          <input
+            id="passcodeInput"
+            class="passcode-input"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="请输入口令"
+            aria-label="专属纪念日口令"
+          >
+          <button type="button" id="toggleKbdModeBtn" class="kbd-mode-btn" title="切换数字或字母键盘">ABC</button>
+        </div>
+
+        <div class="lock-options-row">
+          <label class="remember-label" for="rememberUnlockCheckbox">
+            <input type="checkbox" id="rememberUnlockCheckbox" class="remember-checkbox" checked>
+            <span>记住本机解锁状态</span>
+          </label>
+        </div>
+
+        <button type="submit" id="unlockSubmitBtn" class="gold-primary-btn">解锁秘匣</button>
+        <div id="unlockErrorMsg" class="lock-error" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Unlocked Application Shell -->
+  <main id="appShell" class="app-shell hidden">
+    <header class="top-bar">
+      <div class="brand-block">
+        <div id="brandEyebrow" class="brand-eyebrow">VELOURS &amp; OR</div>
+        <h1 id="appMainTitle" class="brand-title">L’Octant de Minuit</h1>
+        <p id="brandSubtitle" class="brand-subtitle"></p>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="soundToggleBtn" class="icon-pill-btn" aria-label="棘轮音效开关" title="棘轮音效开关">🔔</button>
+        <button type="button" id="passcodeSettingsBtn" class="icon-pill-btn" aria-label="口令设置" title="修改本地解锁口令">🔑</button>
+        <button type="button" id="lockNowBtn" class="icon-pill-btn" aria-label="立即上锁" title="立即上锁">🔒</button>
+      </div>
+    </header>
+
+    <!-- 8-Dimension Selector Tabs -->
+    <nav id="dimTabsGrid" class="dim-tabs-grid" aria-label="八维切换标签"></nav>
+
+    <!-- Top Real-Physics Inertial Horological Wheel -->
+    <section id="wheelStageCard" class="wheel-stage-card" aria-label="物理惯性转盘">
+      <div class="wheel-header-row">
+        <span id="wheelActiveDimLabel" class="wheel-active-dim"></span>
+        <span id="wheelCenterHintLabel" class="wheel-hint-tag"></span>
+      </div>
+
+      <div id="wheelCanvasWrap" class="wheel-canvas-wrap">
+        <canvas id="rouletteCanvas" aria-label="八维转盘画布"></canvas>
+      </div>
+
+      <div id="pointerReadoutBox" class="pointer-readout-box">
+        <div class="pointer-readout-label">
+          <span id="pointerReadoutPrefix"></span>
+          <span id="pointerLockStateTag"></span>
+        </div>
+        <div id="pointerReadoutText" class="pointer-readout-text"></div>
+      </div>
+    </section>
+
+    <!-- One-Tap 8-Dimension Grand Slam Button -->
+    <div class="grand-slam-wrap">
+      <button type="button" id="grandSlamBtn" class="grand-slam-btn">
+        <span id="grandSlamMainText" class="grand-slam-main"></span>
+        <span id="grandSlamSubText" class="grand-slam-sub"></span>
+      </button>
+    </div>
+
+    <!-- 8-Dimension Blind-Box Card Matrix -->
+    <section aria-labelledby="matrixSectionTitle">
+      <div class="section-heading-bar">
+        <h2 id="matrixSectionTitle" class="section-title"></h2>
+        <span id="matrixSectionHint" class="section-hint"></span>
+      </div>
+      <div id="cardsMatrixContainer" class="cards-matrix"></div>
+    </section>
+
+    <!-- Bottom Ticket Summary & Copy Exporter -->
+    <section id="ticketCard" class="ticket-card" aria-labelledby="ticketTitle">
+      <div class="ticket-header">
+        <div id="ticketEyebrow" class="ticket-eyebrow"></div>
+        <h2 id="ticketTitle" class="ticket-title"></h2>
+        <div id="ticketPair" class="ticket-pair"></div>
+      </div>
+
+      <div id="ticketRowsList" class="ticket-list"></div>
+
+      <div class="ticket-note-wrap">
+        <input
+          type="text"
+          id="ticketNoteInput"
+          class="ticket-note-input"
+          autocomplete="off"
+          aria-label="附加备注"
+        >
+      </div>
+
+      <div id="ticketRedlineBanner" class="ticket-redline-banner"></div>
+
+      <div class="ticket-btn-group">
+        <button type="button" id="copyTicketBtn" class="gold-primary-btn"></button>
+        <button type="button" id="toggleRawPreviewBtn" class="secondary-gold-btn"></button>
+      </div>
+
+      <div id="rawPreviewWrap" class="raw-preview-area hidden">
+        <textarea id="rawPreviewTextarea" class="raw-preview-textarea" readonly aria-label="导出文本预览"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Sheet Modal (List Hand-Pick / Add Custom Entry / Passcode Settings) -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div id="bottomSheet" class="bottom-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 id="sheetTitle" class="sheet-title"></h3>
+        <button type="button" id="sheetCloseBtn" class="sheet-close-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div id="sheetBody" class="sheet-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
